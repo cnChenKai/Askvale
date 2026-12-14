@@ -1,180 +1,79 @@
-<p align="center">
-  <img src="AppScope/resources/base/media/foreground.png" width="120" />
-</p>
+# Askvale · 言汀
 
-<h1 align="center">Cube Chat</h1>
+**Your AI, Your Space.**
 
-<p align="center">
-  A native AI chat client for HarmonyOS 6 (API 23).<br/>
-  One app, 15+ providers, web search, MCP, and ArkTS-native UX.
-</p>
+A native, open-source, local-first AI client for HarmonyOS, built with ArkTS and ArkUI. Askvale builds on Cube Chat and is designed for multi-model chat and official Sign in with ChatGPT support.
 
-<p align="center">
-  <a href="./README.md">简体中文</a> · <a href="./LICENSE">MIT License</a>
-</p>
+[简体中文](./README.md) · [Development prompt](./PROMPT.md) · [Progress](./docs/DEVELOPMENT_STATUS.md) · [MIT License](./LICENSE)
 
----
+> **Status: project initialization.** This revision establishes the project documentation and implementation tasks. The application code is still the upstream baseline. Askvale branding, SIWC authentication and HarmonyOS 7 device validation have not been implemented or verified. Upstream screenshots, icons, versions and release notes are not Askvale releases.
 
-> [!IMPORTANT]
-> **This repository is archived and kept read-only as an open-source snapshot.** Cube Chat is being prepared for release on Huawei AppGallery, and future versions will no longer be published here.
-> For now you can install the latest build via Huawei's **beta test** — live link (always points to the latest version): **<https://beta.04160518.xyz/r>**
+## Direction
 
-## Why Cube Chat?
+- Keep the existing native ArkUI interface and multi-provider API-key support.
+- Add ChatGPT as a separate account-based provider using the published OpenAI authorization flow.
+- Keep conversations and settings under the user's control on their device. Model requests still send the necessary context to the selected provider.
+- Prioritize a reliable HarmonyOS 7 phone experience, then validate tablets and HarmonyOS computers.
 
-- Built entirely with ArkTS — a true HarmonyOS native app, not a web wrapper
-- Continuously refined around HarmonyOS 6 (API 23), with better alignment to current system behavior
-- Polished UI with dynamic blur, 8 color themes, advanced materials, and glass-like surfaces
-- Adaptive layouts for phones, tablets, and large screens
-- Highly customizable providers — add any OpenAI / Anthropic / Gemini compatible service in seconds
-- The tools center can connect to remote streamable MCP servers for expandable tool capability
-- Simple and intuitive — configure your API key and start chatting
-- Home screen widget for quick access
-- Background task support — keep receiving replies while multitasking
+Askvale is independently maintained and is not an official product of OpenAI, Huawei or the Cube Chat maintainers. Some upstream document processing and preview features use ArkWeb; the primary application UI is native ArkUI.
 
-## Latest Screens
+## Current foundation
 
-These screenshots reflect the current HarmonyOS 6 (API 23) build:
+The upstream code includes provider management, Responses and streaming support, Markdown, attachments, tools, remote MCP, local conversations, import/export and WebDAV. These features require regression testing in Askvale. SIWC credentials need a separate protected storage path before account integration.
 
-<table>
-  <tr>
-    <td align="center"><img src="docs/screenshots/chat_new.png" width="200" /><br/><sub>Chat</sub></td>
-    <td align="center"><img src="docs/screenshots/settings_new.png" width="200" /><br/><sub>Settings</sub></td>
-    <td align="center"><img src="docs/screenshots/providers_new.jpg" width="200" /><br/><sub>Providers</sub></td>
-    <td align="center"><img src="docs/screenshots/tool_calling_new.png" width="200" /><br/><sub>Tool Calling</sub></td>
-  </tr>
-  <tr>
-    <td align="center"><img src="docs/screenshots/color_themes_new.png" width="200" /><br/><sub>Themes</sub></td>
-    <td align="center"><img src="docs/screenshots/blur_preview.png" width="200" /><br/><sub>Glass Surface</sub></td>
-    <td align="center"><img src="docs/screenshots/latex_preview_new.png" width="200" /><br/><sub>Formula Preview</sub></td>
-    <td align="center"><img src="docs/screenshots/html_preview_new.png" width="200" /><br/><sub>HTML Preview</sub></td>
-  </tr>
-</table>
+The module currently declares only `phone` and `tablet`. Computer support is a development goal. The build-profile example targets and requires `6.1.0(23)`; validate the installed SDK before changing either SDK value. The HarmonyOS marketing version does not determine an API number by itself.
 
-## Highlights in 1.3.0
+## Sign in with ChatGPT
 
-This release prepares the app for future marketplace submission, with the app name standardized as Cube Chat and refreshed icon assets. It also adds image generation, document attachment parsing, and unified image preview capabilities, while refining chat streaming, Smart Grip, and tablet details.
+Planned support follows the [official open-source integration guide](https://developers.openai.com/siwc/token-sharing-open-source/sign-in) and [SIWC Terms](https://openai.com/policies/sign-in-with-chatgpt-terms/). Model availability, capabilities and usage depend on the selected account and workspace. This integration does not automatically provide the official ChatGPT app's history, Memory or full feature set.
 
-### Added
-- Added an image generation entry, generation page, result grid, gallery history, and model capability detection
-- Image generation now supports reference images, aspect ratio selection, generation settings, result preview, and saving
-- Added an image prompt template library with template management and one-tap application
-- Added document attachment parsing for Word, PDF, Excel, and more
+The design keeps credentials in protected device-local storage and excludes them from exports, WebDAV, provider sharing and QR codes. API-key providers remain separate, with no automatic billing fallback when SIWC fails. See [protocol notes](./docs/SIWC_NOTES.md).
 
-### Improved
-- Unified image preview across chat images, draft images, edited-message images, and image generation results
-- Thumbnails now adapt to the actual image aspect ratio, reducing fixed-ratio cropping
-- Improved image saving, original-image preview, and gallery grid display
-- Improved chat streaming rendering and waiting states while keeping the 3D loading indicator
-- Improved streaming preview behavior for code blocks, HTML, and Mermaid
-- Added auto show / hide behavior for the chat page quick-jump button
-- Improved table color contrast and readability
-- Improved tool-calling capability probing to reduce issues with models that do not support tool calling
-- Improved model request parameter handling for better compatibility
-- Extended Smart Grip adaptation to the chat input bar, send button, and scroll-to-bottom controls
-- Bottom HdsTabs on the home page now hide / show automatically while scrolling
-- Improved assistant card layout for better density and visual hierarchy
-- Refined the overall UI quality across layout, theme pages, home page, tabs, and settings entries
+## Develop on Windows
 
-### Fixed
-- Fixed task state not being cleared in some abnormal completion cases
-- Fixed abnormal layout in the tablet split-view empty state
+Install Git, Kiro and a DevEco Studio installation with the SDK needed by this project. Kiro edits the project; DevEco provides the HarmonyOS build, signing and debugging tools.
 
-## Features
-
-### Talk to any model
-
-Connect to 15+ AI providers out of the box. Bring your own API key, pick a model, and start chatting. Add any OpenAI / Anthropic / Gemini compatible provider in seconds.
-
-### Tools, web search, and MCP
-
-Built-in web search supports Bing(local), Tavily, and Exa. When a model supports function calling, it can use tools directly, and the tools center can also connect to remote streamable MCP servers.
-
-### Markdown & beyond
-
-Full markdown rendering — code blocks with syntax highlighting, tables, LaTeX formulas, images. Even raw HTML gets a live preview.
-
-### Looks good, feels good
-
-8 color themes. Dark / Light / System mode. API 23 materials, immersive glass-like effects, and real-time blur are all part of the current visual system. A UI that feels native because it is native.
-
-### Phone & tablet ready
-
-Responsive layouts for phones and HarmonyOS tablets. Chat, settings, and provider management all stay comfortable on larger screens.
-
-### Smart Grip
-
-Detects which hand you're holding the phone with and moves the "New Chat" button to the reachable side. One-handed use, done right.
-
-### Your data, your rules
-
-Export and import everything — conversations, provider configs, preferences. JSON format, no lock-in.
-
-### Stays alive in the background
-
-Switch to another app while waiting for a long response. Cube Chat keeps working and notifies you when the reply is ready.
-
-## Supported Providers
-
-| Provider | API Format | Notes |
-|----------|-----------|-------|
-| OpenAI | OpenAI | GPT-4o, o1, etc. |
-| Claude | Anthropic | Claude 4, 3.5, etc. |
-| DeepSeek | OpenAI-compatible | DeepSeek-V3, R1, etc. |
-| Gemini | Google | Gemini 2.5, etc. |
-| Grok | OpenAI-compatible | xAI models |
-| Ollama | OpenAI-compatible | Local models |
-| OpenRouter | OpenAI-compatible | Multi-provider gateway |
-| SiliconFlow | OpenAI-compatible | Chinese AI models |
-| Qwen (Alibaba) | OpenAI-compatible | Qwen series |
-| Kimi | OpenAI-compatible | Moonshot / Kimi models |
-| Zhipu AI | OpenAI-compatible | GLM series |
-| Doubao (Volcengine) | OpenAI-compatible | Doubao series |
-| MiniMax | OpenAI-compatible | MiniMax models |
-| AiHubMix | OpenAI-compatible | Multi-provider gateway |
-| MiMo | OpenAI-compatible | Xiaomi MiMo models |
-
-...or add any compatible provider yourself.
-
-## Getting Started
-
-### Requirements
-
-- HarmonyOS 6 (API 23)
-- DevEco Studio 5.0+
-
-### Build & Run
-
-```bash
-git clone https://github.com/LongLiveY96/ChatCube.git
-cd ChatCube
-cp build-profile.json5.example build-profile.json5
-# Edit build-profile.json5 with your signing config
+```powershell
+git clone https://github.com/cnChenKai/Askvale.git
+cd Askvale
+if (!(Test-Path build-profile.json5)) {
+    Copy-Item build-profile.json5.example build-profile.json5
+}
 ```
 
-Open in DevEco Studio → Sync → Run.
+Open the repository root in DevEco Studio, synchronize dependencies, install the required SDK and configure your own development signing. The example certificate paths and passwords are placeholders. Local `build-profile.json5` is already ignored by Git.
 
-### Configure providers
+Open the same folder in Kiro and ask it to read `PROMPT.md`, `README.md`, `docs/SIWC_NOTES.md` and `docs/DEVELOPMENT_STATUS.md`, then execute the milestones beginning with M0. The implementation prompt is in Chinese and contains the authoritative project task list.
 
-In the app: **Settings → Provider Management** → add your API keys.
+The repository includes [Kiro steering](./.kiro/steering/askvale.md). If using a custom agent, explicitly configure the steering resources when required by [Kiro's documentation](https://kiro.dev/docs/steering/).
 
-## Project Structure
+Once the environment is configured:
 
-```
-entry/src/main/ets/
-├── components/         # Reusable UI components
-├── config/             # App & provider configuration
-├── models/             # Data models
-├── pages/              # App pages
-├── services/           # Business logic
-├── viewmodels/         # ViewModels (MVVM)
-├── utils/              # Utilities
-└── widget/             # Home screen widget
+```powershell
+.\hvigorw.cmd tasks --no-daemon
+.\hvigorw.cmd assembleHap --no-daemon
 ```
 
-## Community
+Set `DEVECO_STUDIO_HOME` for a non-default DevEco location. Confirm build arguments with the installed toolchain. Huawei QA and CodeGenie MCP tools mentioned in `CLAUDE.md` are optional and are not installed by cloning this repository.
 
-For the Chinese beta test link and community group, see the main Chinese README: [README.md](./README.md).
+Signing, interactive account authorization and device checks may need developer participation. Browser loopback callbacks and application background behavior must be tested on a real device.
 
-## License
+## Milestones
 
-[MIT](./LICENSE) — do whatever you want with it.
+| Milestone | Outcome |
+| --- | --- |
+| M0 | Inspect and build the upstream baseline |
+| M1 | Establish Askvale identity and remove upstream account gating |
+| M2 | Validate official authorization with protected credential storage |
+| M3 | Deliver dynamic models and multi-turn streaming chat |
+| M4 | Verify refresh, logout, error handling and backup isolation |
+| M5 | Complete the HarmonyOS 7 phone acceptance checks |
+| M6 | Validate tablet and computer behavior |
+
+See [PROMPT.md](./PROMPT.md) for implementation details and [DEVELOPMENT_STATUS.md](./docs/DEVELOPMENT_STATUS.md) for evidence and outstanding work.
+
+## Contributing and attribution
+
+Use this repository's [Issues](https://github.com/cnChenKai/Askvale/issues) for feedback. Remove credentials, signing material and private conversation content from reports.
+
+Askvale is based on [LongLiveY96/chatcube](https://github.com/LongLiveY96/chatcube). Its Git history and original [MIT License](./LICENSE), including `Copyright (c) 2026 longlivey`, are retained. The existing changelog and release notes describe upstream history. Upstream store, beta, community and donation links are not Askvale distribution or support channels.

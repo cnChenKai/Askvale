@@ -1,220 +1,137 @@
-<p align="center">
-  <img src="AppScope/resources/base/media/foreground.png" width="120" />
-</p>
+<h1 align="center">Askvale · 言汀</h1>
 
-<h1 align="center">Cube Chat</h1>
+<p align="center"><strong>Your AI, Your Space.</strong></p>
 
 <p align="center">
-  一个面向鸿蒙 6（API 23）的原生 AI 聊天客户端。<br/>
-  一个应用，15+ 服务商，联网搜索、MCP 与 ArkTS 原生体验。
+面向 HarmonyOS 的原生、开源、本地优先 AI 客户端。<br>
+基于 ArkTS 与 ArkUI，保留多模型对话能力，计划接入官方 Sign in with ChatGPT。
 </p>
 
 <p align="center">
-  <a href="./README_EN.md">English</a> · <a href="./LICENSE">MIT License</a>
+<a href="./README_EN.md">English</a> ·
+<a href="./PROMPT.md">开发任务</a> ·
+<a href="./docs/DEVELOPMENT_STATUS.md">开发进度</a> ·
+<a href="./LICENSE">MIT License</a>
 </p>
 
----
+> **开发状态：项目初始化。** Askvale 基于 [Cube Chat](https://github.com/LongLiveY96/chatcube) 的开源快照独立开发。本次初始化整理了项目说明与开发任务，应用代码仍是上游基线；Askvale 品牌改造、ChatGPT 登录和 HarmonyOS 7 真机验证尚未完成。仓库中的上游截图、图标、版本号和历史更新记录不代表 Askvale 已发布版本。
 
-> [!IMPORTANT]
-> **本仓库已归档,作为开源快照只读保留。** Cube Chat 正在准备上架华为应用市场,后续版本不再在此公开更新。
-> 现阶段可通过华为应用市场**邀测**安装体验最新版本 —— 邀测活码(始终指向最新版):**<https://beta.04160518.xyz/r>**
+## Askvale 要做什么
 
-## 为什么选 Cube Chat？
+让鸿蒙用户在原生界面中选择模型、组织对话、管理自己的数据。项目优先完成 HarmonyOS 7 手机上的日常使用，再完善平板与鸿蒙电脑体验。
 
-- 完全使用 ArkTS 原生开发，不是 WebView 套壳
-- 围绕鸿蒙 6（API 23）持续打磨，交互和系统行为适配更完整
-- 界面精致，动态模糊、10 种配色主题、高级材质与玻璃质感都安排上了
-- 适配手机、平板和大屏设备，布局更合理
-- 服务商高度自定义，几秒添加任何 OpenAI / Anthropic / Gemini 兼容服务
-- 工具中心支持远端 streamable MCP Server 接入，工具能力可继续扩展
-- 简单易上手，填个 API Key 就能开聊
-- 桌面小组件，快速发起对话
-- 后台任务支持，切到其他应用也不耽误接收回复
+- **原生交互：** 沿用 ArkTS / ArkUI 工程，完善适合手机与大屏的布局。
+- **多种接入方式：** 保留自带 API Key 的服务商接入，新增独立的 ChatGPT 账号接入方式。
+- **官方授权：** 计划通过 OpenAI 公布的 SIWC 开源客户端流程使用符合条件的 ChatGPT 套餐。
+- **本地优先：** 对话和设置由用户在设备上管理；调用模型时，所需上下文仍会发送给用户选择的服务商。同步和工具访问由用户配置。
+- **独立品牌：** Askvale 与 Cube Chat 分别维护，不是 OpenAI、华为或上游作者的官方产品。
 
-## 最新界面预览
+## 已有基础与开发目标
 
-以下截图基于当前鸿蒙 6（API 23）版本：
+以下“已有基础”指仓库中存在对应上游代码，不等于已经在 Askvale 上完成回归测试。
 
-<table>
-  <tr>
-    <td align="center"><img src="docs/screenshots/chat_new.png" width="200" /><br/><sub>对话</sub></td>
-    <td align="center"><img src="docs/screenshots/settings_new.png" width="200" /><br/><sub>设置</sub></td>
-    <td align="center"><img src="docs/screenshots/providers_new.jpg" width="200" /><br/><sub>服务商管理</sub></td>
-    <td align="center"><img src="docs/screenshots/tool_calling_new.png" width="200" /><br/><sub>工具调用</sub></td>
-  </tr>
-  <tr>
-    <td align="center"><img src="docs/screenshots/color_themes_new.png" width="200" /><br/><sub>配色主题</sub></td>
-    <td align="center"><img src="docs/screenshots/blur_preview.png" width="200" /><br/><sub>玻璃质感</sub></td>
-    <td align="center"><img src="docs/screenshots/latex_preview_new.png" width="200" /><br/><sub>公式预览</sub></td>
-    <td align="center"><img src="docs/screenshots/html_preview_new.png" width="200" /><br/><sub>HTML 预览</sub></td>
-  </tr>
-</table>
+| 能力 | 当前状态 |
+| --- | --- |
+| ArkUI 对话界面、手机和平板布局 | 已有上游实现，待回归 |
+| OpenAI / Anthropic / Gemini 等协议与自定义服务商 | 已有上游实现，待回归 |
+| Responses、流式回复、Markdown、附件、工具与远端 MCP | 已有上游实现，具体能力依服务商而异 |
+| 本地会话、导入导出、WebDAV | 已有上游实现；接入 SIWC 前须隔离凭据 |
+| Askvale 名称、图标、包名和隐私说明 | 待改造 |
+| 官方 Sign in with ChatGPT | 待实现与真机验证 |
+| HarmonyOS 7 手机 | 首要适配和验收目标 |
+| HarmonyOS 7 平板 | 在手机闭环之后验证 |
+| 鸿蒙电脑 | 后续目标；当前模块仅声明 `phone`、`tablet` |
 
-## 1.3.1 版本亮点
+核心 UI 为原生 ArkUI。上游也使用 ArkWeb 处理部分文档或预览场景，后续会按实际需要保留或优化这些组件。
 
-本次版本继续打磨聊天、生图、图片预览、文档附件和 HarmonyOS 原生交互体验，并修复多处影响稳定性的细节问题。
+## 关于 ChatGPT 登录
 
-### 新增
-- 新增 OFD 文档解析支持，更多文档附件可直接识别和读取
-- 新增 OpenAI Responses 生图主链路支持，图片生成流程更完整
-- 新增支持图片预览时的系统分享
-- 新增两款主题配色
+SIWC 是独立的账号授权方式，与 OpenAI API Key 分开管理。开发将遵循 [OpenAI 开源接入文档](https://developers.openai.com/siwc/token-sharing-open-source/sign-in) 和 [SIWC 条款](https://openai.com/policies/sign-in-with-chatgpt-terms/)。
 
-### 优化
-- 优化聊天流式回复体验，内容输出更自然、更稳定
-- 优化聊天滚动、消息地图跳转、展开内容定位和回到底部体验
-- 优化图片保存，现在只会弹一次确认弹窗
-- 优化主题配色、聊天标题栏、设置弹层等界面细节，更贴近 HarmonyOS 原生体验
-- 优化联网搜索、Responses 格式适配和模型兼容表现
-- 完善数据备份与导入导出能力，提升生成图片和服务商图标等数据的保留完整性
+计划支持账号授权、动态模型列表、流式对话以及安全的凭据刷新。可用模型、功能和额度以 OpenAI 返回结果及账号／工作区权限为准。它不会自动带来官方 ChatGPT 的聊天历史、Memory 或完整应用功能。
 
-### 修复
-- 修复连续发送图片附件时可能出现串图的问题
-- 修复长截图分享时可能出现颜色异常的问题
-- 修复联网搜索偶发失败、搜索结果展示不稳定的问题
-- 修复生图结果顺序异常、结果保存不完整等问题
+ChatGPT 凭据将保存在设备本地的受保护存储中，不进入聊天备份、WebDAV、服务商分享或二维码。其他 API Key 接入仍可独立使用；应用不会在 SIWC 失败后自动切换到另一个计费方式。
 
-## 功能特性
+协议事实与官方资料见 [SIWC_NOTES.md](./docs/SIWC_NOTES.md)。在完成真机验收前，请将这一能力视为开发目标。
 
-### 和任何模型对话
+## 在 Windows 上开始开发
 
-内置 15+ AI 服务商，填入 API Key 选个模型就能聊。支持自定义添加任何 OpenAI / Anthropic / Gemini 兼容的服务商，几秒搞定。
+### 准备环境
 
-### 工具、联网搜索与 MCP
+1. 安装 Git、Kiro，以及能支持项目 SDK 的 DevEco Studio。Kiro 负责编辑与开发任务，DevEco Studio 提供 HarmonyOS SDK、构建、签名和调试环境。
+2. 当前 `build-profile.json5.example` 中的 `targetSdkVersion` 和 `compatibleSdkVersion` 均为 `6.1.0(23)`。先检查本机 SDK 并建立可构建基线，再决定是否升级；不要根据“HarmonyOS 7”名称猜测 API 数字。
+3. 准备鸿蒙真机或合适的模拟器。系统浏览器 OAuth 回调、切后台和设备凭据保护需要真机验证。
 
-内置联网搜索，支持 Bing(local)、Tavily、Exa。支持 Function Calling 的模型可以自主调用工具获取实时信息，工具中心也支持接入远端 streamable MCP Server，把能力继续往外扩。
+### 克隆和配置
 
-### Markdown 及更多
+在 PowerShell 中执行：
 
-完整的 Markdown 渲染，支持语法高亮代码块、表格、LaTeX 公式、图片。甚至原始 HTML 也能实时预览。
-
-### 好看，好用
-
-10 种配色主题，深色 / 浅色 / 跟随系统。基于 API 23 的高级材质、沉浸光感和玻璃质感持续打磨。原生 UI 的流畅感，因为它就是原生的。
-
-### 手机、平板都顺手
-
-针对手机、平板和大屏设备做了布局适配。聊天、设置、服务商管理等页面在更大屏幕上也能保持清晰、顺手的使用体验。
-
-### 智感握姿
-
-检测你用哪只手握着手机，自动把「新对话」按钮移到够得着的一侧。单手操作，就该这么简单。
-
-### 数据在你手里
-
-导出和导入一切，对话、服务商配置、偏好设置都能带走。JSON 格式，没有锁定。
-
-### 后台也不掉线
-
-切到其他应用等待长回复？Cube Chat 在后台继续工作，回复完成后通知你。
-
-## 支持的服务商
-
-| 服务商 | API 格式 | 说明 |
-|--------|---------|------|
-| OpenAI | OpenAI | GPT-4o、o1 等 |
-| Claude | Anthropic | Claude 4、3.5 等 |
-| DeepSeek | OpenAI 兼容 | DeepSeek-V3、R1 等 |
-| Gemini | Google | Gemini 2.5 等 |
-| Grok | OpenAI 兼容 | xAI 模型 |
-| Ollama | OpenAI 兼容 | 本地模型 |
-| OpenRouter | OpenAI 兼容 | 多服务商网关 |
-| 硅基流动 | OpenAI 兼容 | 国产 AI 模型 |
-| 阿里云百炼 | OpenAI 兼容 | 通义千问系列 |
-| Kimi | OpenAI 兼容 | Moonshot / Kimi 模型 |
-| 智谱 AI | OpenAI 兼容 | GLM 系列 |
-| 火山引擎 | OpenAI 兼容 | 豆包系列 |
-| MiniMax | OpenAI 兼容 | MiniMax 模型 |
-| AiHubMix | OpenAI 兼容 | 多服务商网关 |
-| MiMo | OpenAI 兼容 | 小米 MiMo 模型 |
-
-……或者自己添加任何兼容的服务商。
-
-## 快速开始
-
-### 环境要求
-
-- 鸿蒙 6（API 23）
-- DevEco Studio 5.0+
-
-### 构建运行
-
-```bash
-git clone https://github.com/LongLiveY96/ChatCube.git
-cd ChatCube
-cp build-profile.json5.example build-profile.json5
-# 编辑 build-profile.json5 填入你的签名配置
+```powershell
+git clone https://github.com/cnChenKai/Askvale.git
+cd Askvale
+if (!(Test-Path build-profile.json5)) {
+    Copy-Item build-profile.json5.example build-profile.json5
+}
 ```
 
-用 DevEco Studio 打开 → 同步 → 运行。
+用 DevEco Studio 打开仓库根目录，安装所需 SDK、同步依赖，并配置你自己的调试签名。示例中的证书路径和密码只是占位值，不能直接使用；`build-profile.json5` 已被 Git 忽略。
 
-### 邀请测试
+再用 Kiro 打开**同一个仓库根目录**，发送：
 
-已开启华为应用市场邀测，欢迎体验最新版本：
-
-- 邀测地址（活码,始终指向最新版本）：<https://beta.04160518.xyz/r>
-
-当前邀测版本基于鸿蒙 6（API 23）。
-
-### 配置服务商
-
-在应用中：**设置 → 服务商管理** → 添加你的 API Key。
-
-## 项目结构
-
-```
-entry/src/main/ets/
-├── components/         # 可复用 UI 组件
-├── config/             # 应用和服务商配置
-├── models/             # 数据模型
-├── pages/              # 应用页面
-├── services/           # 业务逻辑服务
-├── viewmodels/         # ViewModel（MVVM）
-├── utils/              # 工具函数
-└── widget/             # 桌面小组件
+```text
+请完整读取 PROMPT.md、README.md、docs/SIWC_NOTES.md 和 docs/DEVELOPMENT_STATUS.md。
+按照 PROMPT.md 执行 Askvale 开发，从 M0 的环境和上游基线检查开始，随后推进首版任务。
+直接修改代码并验证，不要只输出计划。保留现有未提交修改，每完成一个阶段更新进度文件。
+需要我完成签名、账号登录或真机操作时，再给出具体步骤；其余可执行工作继续推进。
 ```
 
-## 交流反馈
+[`.kiro/steering/askvale.md`](./.kiro/steering/askvale.md) 提供简短的项目常驻规则。自定义 Kiro agent 可能需要显式配置 steering 资源，首次仍请发送上面的启动指令。机制说明见 [Kiro 官方文档](https://kiro.dev/docs/steering/)。
 
-欢迎加入 Cube Chat 交流反馈群，一起提建议、聊体验、报问题。
+### 构建入口
 
-- QQ 群号：`752237762`
+仓库已有 Windows 包装脚本。在 SDK、依赖和签名配置有效后，可先检查任务，再尝试构建：
 
-<p align="center">
-  <img src="assets/qrcode_1772160303793.jpg" width="280" alt="Cube Chat QQ 群二维码" />
-</p>
+```powershell
+.\hvigorw.cmd tasks --no-daemon
+.\hvigorw.cmd assembleHap --no-daemon
+```
 
-## English README
+脚本会查找本机 DevEco Studio，非默认安装位置可配置 `DEVECO_STUDIO_HOME`。具体构建参数以本机任务列表和工具版本为准。`CLAUDE.md` 中列出的华为问答、CodeGenie MCP 是可选工具，仓库不包含它们的安装或授权；未配置时使用官方文档和本机构建工具。
 
-英文说明请查看：[README_EN.md](./README_EN.md)
+## 开发路线
 
-## 许可证
+| 阶段 | 交付结果 |
+| --- | --- |
+| M0 · 基线检查 | 确认 SDK、依赖、源码结构与构建结果，记录问题 |
+| M1 · 独立应用 | 修改品牌与应用身份，解除上游华为登录门槛，整理外部入口 |
+| M2 · 授权验证 | 安全凭据基础、系统浏览器登录、本地回调和身份校验 |
+| M3 · 对话闭环 | 动态模型、专用 SIWC 请求适配、多轮流式对话 |
+| M4 · 稳定性 | 刷新、退出、错误恢复、备份隔离与回归验证 |
+| M5 · 手机验收 | 在 HarmonyOS 7 真机上完成首版检查，生成可复现构建说明 |
+| M6 · 多设备完善 | 验证平板与鸿蒙电脑，逐项记录尚缺的设备测试 |
 
-[MIT](./LICENSE) — 随便用，开心就好。
+详细任务和验收标准见 [PROMPT.md](./PROMPT.md)。本阶段先保证登录和日常聊天可靠；同步增强、更多工具和视觉细节随后推进。
 
-## 赞助支持
+## 仓库导航
 
-如果 Cube Chat 对你有帮助,欢迎自愿赞助开发。**赞助完全自愿,不影响应用任何功能的使用,也不会解锁任何隐藏内容。**
+| 路径 | 用途 |
+| --- | --- |
+| `AppScope/` | 应用身份、名称和图标 |
+| `entry/src/main/module.json5` | 设备类型、权限、Ability 与元数据 |
+| `entry/src/main/ets/pages/`、`components/` | 页面与界面组件 |
+| `entry/src/main/ets/services/` | 请求、账户、数据库、备份及工具服务 |
+| `entry/src/main/ets/models/`、`viewmodels/`、`state/` | 数据模型、状态和业务协调 |
+| `entry/src/main/resources/` | 字符串、配置和原始资源 |
+| `entry/src/ohosTest/` | 现有设备测试入口 |
+| `PROMPT.md` | 交给 Kiro 的完整实施任务 |
+| `docs/DEVELOPMENT_STATUS.md` | 可续接的阶段记录与验收结果 |
 
-### 赞助方式
+## 反馈与贡献
 
-扫码微信打赏:
+欢迎通过 [Issues](https://github.com/cnChenKai/Askvale/issues) 提交问题或建议。报告问题时说明设备、系统版本、复现步骤和脱敏日志，不要提交账号令牌、API Key、签名证书或私人对话内容。
 
-<p align="center">
-  <img src="assets/wechat-pay.png" width="240" alt="Cube Chat 微信打赏码" />
-</p>
+## 上游与许可证
 
-> 💡 微信打赏时请在备注里写下 **QQ 号或其他联系方式**,作者会通过 QQ 群联系你并兑现下面的福利。
+感谢 [LongLiveY96/chatcube](https://github.com/LongLiveY96/chatcube) 及其贡献者提供的原生客户端基础。Askvale 基于该项目继续开发，保留 Git 历史和原始 [MIT 许可证](./LICENSE)，包括 `Copyright (c) 2026 longlivey`。
 
-### 你的支持将用于
-
-- 购买各模型的 API token,联调和测试不同服务商
-- 服务器、域名、邀测发布等基础开支
-- 持续迭代和打磨 Cube Chat
-
-### 赞助者福利
-
-- **优先响应** —— 你提的需求 / Bug 进入优先处理队列
-- **自用 token 分享** —— 不定期分享作者自用的 AI 服务 token,用于个人学习测试
-
-> 交流 QQ 群:`752237762`
+`CHANGELOG.md` 与既有发布记录目前属于上游历史。上游的商店、邀测、赞助和社群不作为 Askvale 的下载或支持渠道；新版本的发布信息以本仓库为准。

@@ -1,7 +1,8 @@
-# Cube Chat 中文文档
+# Askvale · 言汀中文文档
 
-中文主文档已切换到根目录 README。
+中文主页为 [README.md](./README.md)。
 
-- 中文主页：[README.md](./README.md)
-- 英文文档：[README_EN.md](./README_EN.md)
-- 许可证：[LICENSE](./LICENSE)
+- [Kiro 开发任务](./PROMPT.md)
+- [开发进度与验收](./docs/DEVELOPMENT_STATUS.md)
+- [English](./README_EN.md)
+- [MIT 许可证](./LICENSE)
