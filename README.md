@@ -56,53 +56,76 @@ ChatGPT 凭据将保存在设备本地的受保护存储中，不进入聊天备
 
 ## 在 Windows 上开始开发
 
-### 准备环境
+当前采用 **Kiro + 华为官方知识 MCP + 按需准备的 DevEco CLI／独立 Command Line Tools**。完整 DevEco Studio 按具体必要性评估，开始阅读和修改源码不要求先安装整个 IDE。完整配置见 [HARMONYOS_TOOLING.md](./docs/HARMONYOS_TOOLING.md)。
 
-1. 安装 Git、Kiro，以及能支持项目 SDK 的 DevEco Studio。Kiro 负责编辑与开发任务，DevEco Studio 提供 HarmonyOS SDK、构建、签名和调试环境。
-2. 当前 `build-profile.json5.example` 中的 `targetSdkVersion` 和 `compatibleSdkVersion` 均为 `6.1.0(23)`。先检查本机 SDK 并建立可构建基线，再决定是否升级；不要根据“HarmonyOS 7”名称猜测 API 数字。
-3. 准备鸿蒙真机或合适的模拟器。系统浏览器 OAuth 回调、切后台和设备凭据保护需要真机验证。
-
-### 克隆和配置
-
-在 PowerShell 中执行：
+### 1. 克隆并用 Kiro 打开
 
 ```powershell
 git clone https://github.com/cnChenKai/Askvale.git
 cd Askvale
-if (!(Test-Path build-profile.json5)) {
-    Copy-Item build-profile.json5.example build-profile.json5
+```
+
+先准备 Git 和 Kiro。当前工程 SDK 基线为 `6.1.0(23)`；后续核对工具链配套，不能根据“HarmonyOS 7”名称猜 API 数字或直接升级 SDK。
+
+### 2. 接入官方知识 MCP
+
+华为的远程知识服务提供 `searchDocuments` 和 `getDocumentsById`，可搜索并读取官方文档，不依赖本机 Studio。使用仓库中的 [配置模板](./.kiro/settings/mcp.json.example)：
+
+```powershell
+if (!(Test-Path .kiro/settings/mcp.json)) {
+    Copy-Item .kiro/settings/mcp.json.example .kiro/settings/mcp.json
 }
 ```
 
-用 DevEco Studio 打开仓库根目录，安装所需 SDK、同步依赖，并配置你自己的调试签名。示例中的证书路径和密码只是占位值，不能直接使用；`build-profile.json5` 已被 Git 忽略。
+已有配置时让 Kiro 合并 `harmonyos_developer_knowledge` 条目，保留其他服务。保存后检查连接，并完成一次搜索与取全文。真实配置被 Git 忽略；模板只包含公开服务地址。接入依据见 [华为官方说明](https://developer.huawei.com/consumer/cn/doc/start/hosknowledgemcp-0000002664603963/) 和 [Kiro 配置文档](https://kiro.dev/docs/mcp/configuration/)。
 
-再用 Kiro 打开**同一个仓库根目录**，发送：
+### 3. 给 Kiro 的启动指令
 
 ```text
-请完整读取 PROMPT.md、README.md、docs/SIWC_NOTES.md 和 docs/DEVELOPMENT_STATUS.md。
-按照 PROMPT.md 执行 Askvale 开发，从 M0 的环境和上游基线检查开始，随后推进首版任务。
-直接修改代码并验证，不要只输出计划。保留现有未提交修改，每完成一个阶段更新进度文件。
-需要我完成签名、账号登录或真机操作时，再给出具体步骤；其余可执行工作继续推进。
+请完整读取 PROMPT.md、README.md、docs/HARMONYOS_TOOLING.md、
+docs/API_EVIDENCE.md、docs/SIWC_NOTES.md 和 docs/DEVELOPMENT_STATUS.md。
+按更新后的 M0 开始：先检查工作区，合并并验证华为官方知识 MCP，再按需准备 CLI／独立工具链。
+所有新增或修改的鸿蒙平台行为，即使你认为自己熟悉，也必须先查官方正文、核对版本并记录依据。
+当前尽量不装完整 DevEco Studio；不要因为旧包装脚本或可选 LSP 依赖它就停止开发。
+直接修改代码并验证，每完成一个阶段更新进度；缺少构建或真机条件时如实列出，继续独立任务。
 ```
 
-[`.kiro/steering/askvale.md`](./.kiro/steering/askvale.md) 提供简短的项目常驻规则。自定义 Kiro agent 可能需要显式配置 steering 资源，首次仍请发送上面的启动指令。机制说明见 [Kiro 官方文档](https://kiro.dev/docs/steering/)。
+[`.kiro/steering/askvale.md`](./.kiro/steering/askvale.md) 提供常驻规则。自定义 agent 可能需要显式配置 steering 资源，首次仍请发送上面的启动指令。机制说明见 [Kiro 官方文档](https://kiro.dev/docs/steering/)。
 
-### 构建入口
+### 4. 需要构建时再准备工具链
 
-仓库已有 Windows 包装脚本。在 SDK、依赖和签名配置有效后，可先检查任务，再尝试构建：
+DevEco CLI 当前稳定发行要求 Node.js 22 及以上。先查实际版本，再安装和查看帮助：
 
 ```powershell
-.\hvigorw.cmd tasks --no-daemon
-.\hvigorw.cmd assembleHap --no-daemon
+npm view @deveco/deveco-cli@stable version engines --json
+npm install -g @deveco/deveco-cli@stable
+devecocli --version
+devecocli help
 ```
 
-脚本会查找本机 DevEco Studio，非默认安装位置可配置 `DEVECO_STUDIO_HOME`。具体构建参数以本机任务列表和工具版本为准。`CLAUDE.md` 中列出的华为问答、CodeGenie MCP 是可选工具，仓库不包含它们的安装或授权；未配置时使用官方文档和本机构建工具。
+CLI 调用的 SDK／构建工具需要另行准备，优先使用独立 Command Line Tools。按 [工具指南](./docs/HARMONYOS_TOOLING.md) 检查 CLT、工程 SDK、JDK、依赖和调试签名；配置有效后可执行：
+
+```powershell
+devecocli build --product default --modules entry --build-mode debug
+```
+
+本机 `build-profile.json5` 缺失时从 example 复制并配置；示例签名占位值不能直接使用，真实配置保持本地。当前稳定版的 CLT 路径要求与本项目旧 SDK 的实际兼容性仍需首次构建验证。
+
+仓库继承的 `hvigorw.cmd`／`.ps1` 仍查找 Studio，其失败不等于项目必须安装完整 IDE。Kiro 会优先使用 CLI／CLT 入口，必要时最小化适配包装。本地语法分析 MCP 与远程知识 MCP 的依赖不同，详见工具指南。
+
+系统浏览器 OAuth 回调、切后台和凭据保护仍需要真机验证；工具链轻量化不改变这些验收要求。
+
+## 官方文档约束
+
+项目要求新增或修改鸿蒙平台实现前，取得官方正文依据，核对 since 版本、权限、系统能力和本机 SDK，并写入 [API_EVIDENCE.md](./docs/API_EVIDENCE.md)。有效记录可以复用；没有证据时明确标注待核实，继续其他可执行工作。
+
+搜索摘要、模型记忆和 AI 问答不能代替正文。搜索词包含 API 23 也不保证返回 API 兼容 API 23。规则同时写入 `PROMPT.md`、Kiro steering 和 `CLAUDE.md`，并通过开发记录与验收清单检查。
 
 ## 开发路线
 
 | 阶段 | 交付结果 |
 | --- | --- |
-| M0 · 基线检查 | 确认 SDK、依赖、源码结构与构建结果，记录问题 |
+| M0 · 资料与轻量基线 | 验证官方知识查询，核对 CLI／CLT、SDK、依赖与构建结果 |
 | M1 · 独立应用 | 修改品牌与应用身份，解除上游华为登录门槛，整理外部入口 |
 | M2 · 授权验证 | 安全凭据基础、系统浏览器登录、本地回调和身份校验 |
 | M3 · 对话闭环 | 动态模型、专用 SIWC 请求适配、多轮流式对话 |
@@ -124,6 +147,8 @@ if (!(Test-Path build-profile.json5)) {
 | `entry/src/main/resources/` | 字符串、配置和原始资源 |
 | `entry/src/ohosTest/` | 现有设备测试入口 |
 | `PROMPT.md` | 交给 Kiro 的完整实施任务 |
+| `docs/HARMONYOS_TOOLING.md` | 官方文档查询与轻量工具链配置 |
+| `docs/API_EVIDENCE.md` | 平台 API 的官方依据与验证结果 |
 | `docs/DEVELOPMENT_STATUS.md` | 可续接的阶段记录与验收结果 |
 
 ## 反馈与贡献

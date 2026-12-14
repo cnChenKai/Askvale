@@ -31,38 +31,49 @@ The design keeps credentials in protected device-local storage and excludes them
 
 ## Develop on Windows
 
-Install Git, Kiro and a DevEco Studio installation with the SDK needed by this project. Kiro edits the project; DevEco provides the HarmonyOS build, signing and debugging tools.
+Start with **Git, Kiro and Huawei's remote Developer Knowledge MCP**. Use DevEco CLI and standalone Command Line Tools when a build is needed. A full DevEco Studio installation is evaluated only when a specific task requires it. See [the tooling guide](./docs/HARMONYOS_TOOLING.md).
 
 ```powershell
 git clone https://github.com/cnChenKai/Askvale.git
 cd Askvale
-if (!(Test-Path build-profile.json5)) {
-    Copy-Item build-profile.json5.example build-profile.json5
-}
 ```
 
-Open the repository root in DevEco Studio, synchronize dependencies, install the required SDK and configure your own development signing. The example certificate paths and passwords are placeholders. Local `build-profile.json5` is already ignored by Git.
+Open the repository root in Kiro. Merge the server from [mcp.json.example](./.kiro/settings/mcp.json.example) into your local `.kiro/settings/mcp.json`, preserving existing configuration. The remote service provides `searchDocuments` and `getDocumentsById` without a local Studio dependency. Verify search and full-document retrieval in your own environment.
 
-Open the same folder in Kiro and ask it to read `PROMPT.md`, `README.md`, `docs/SIWC_NOTES.md` and `docs/DEVELOPMENT_STATUS.md`, then execute the milestones beginning with M0. The implementation prompt is in Chinese and contains the authoritative project task list.
+Ask Kiro to read `PROMPT.md`, `docs/HARMONYOS_TOOLING.md`, `docs/API_EVIDENCE.md`, `docs/SIWC_NOTES.md` and `docs/DEVELOPMENT_STATUS.md`, then execute M0. The implementation prompt is in Chinese. Project [steering](./.kiro/steering/askvale.md) supplies persistent rules; custom agents may need explicit steering resources.
 
-The repository includes [Kiro steering](./.kiro/steering/askvale.md). If using a custom agent, explicitly configure the steering resources when required by [Kiro's documentation](https://kiro.dev/docs/steering/).
+**Official documentation comes before platform implementation, even when the model believes it knows the API.** Read the relevant official text, check the API's supported version, permissions and system capabilities against the installed SDK, and record concise evidence in `docs/API_EVIDENCE.md`. Search snippets, model memory and AI-generated answers are not sufficient. Existing applicable evidence may be reused.
 
-Once the environment is configured:
+When command-line tooling is needed, check the installed Node/npm and the selected package's requirements. The stable release verified for this update requires Node.js 22 or later:
 
 ```powershell
-.\hvigorw.cmd tasks --no-daemon
-.\hvigorw.cmd assembleHap --no-daemon
+npm view @deveco/deveco-cli@stable version engines --json
+npm install -g @deveco/deveco-cli@stable
+devecocli --version
+devecocli help
 ```
 
-Set `DEVECO_STUDIO_HOME` for a non-default DevEco location. Confirm build arguments with the installed toolchain. Huawei QA and CodeGenie MCP tools mentioned in `CLAUDE.md` are optional and are not installed by cloning this repository.
+The CLI does not contain the entire SDK toolchain. Configure a compatible standalone Command Line Tools package and Java environment as described in the tooling guide. Keep the existing `6.1.0(23)` project baseline until compatibility has been checked; a newer CLI's minimum CLT version is not an instruction to upgrade the project's SDK.
 
-Signing, interactive account authorization and device checks may need developer participation. Browser loopback callbacks and application background behavior must be tested on a real device.
+After dependencies, local `build-profile.json5` and development signing are valid:
+
+```powershell
+devecocli build --product default --modules entry --build-mode debug
+```
+
+Copy `build-profile.json5.example` only if a local profile does not already exist. Replace signing placeholders with your own configuration, which remains ignored by Git.
+
+The inherited Windows wrappers still search for Studio. Prefer the CLI/CLT entry points, or adapt those wrappers minimally; a wrapper error does not establish an IDE requirement. The stable CLI's local MCP/LSP has additional Studio requirements and is separate from the remote documentation service. Do not assume `init --agent kiro` is supported.
+
+Interactive account authorization, signing and real-device checks still require the appropriate developer or device access. Missing checks must remain recorded as pending.
+
+Sources: [Huawei knowledge MCP](https://developer.huawei.com/consumer/cn/doc/start/hosknowledgemcp-0000002664603963/), [Kiro MCP configuration](https://kiro.dev/docs/mcp/configuration/), [DevEco CLI project](https://gitcode.com/openharmony-sig/deveco-cli/blob/develop/README.md).
 
 ## Milestones
 
 | Milestone | Outcome |
 | --- | --- |
-| M0 | Inspect and build the upstream baseline |
+| M0 | Verify official documentation access and a lightweight toolchain baseline |
 | M1 | Establish Askvale identity and remove upstream account gating |
 | M2 | Validate official authorization with protected credential storage |
 | M3 | Deliver dynamic models and multi-turn streaming chat |
