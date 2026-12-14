@@ -4,10 +4,10 @@
 
 - 初始化日期：2026-12-14。
 - 文档基线提交：`fd729d0f5c607763adc8ce054ad29171c66c78dc`。
-- 当前交付：Askvale README、Kiro 实施提示词、steering、SIWC 参考，以及官方文档约束、知识 MCP 模板和轻量工具链说明。
-- 应用代码：仍为 Cube Chat 上游基线，未完成 Askvale 品牌或 SIWC 改造。
+- 当前交付：Askvale README、Kiro 实施提示词、steering、SIWC 参考、官方文档约束、知识 MCP 模板和轻量工具链说明；构建模板及两个 modelVersion 已迁移至 HarmonyOS SDK `26.0.0` Release。
+- 应用业务代码：仍为 Cube Chat 上游基线，未完成 Askvale 品牌或 SIWC 改造。最低运行 SDK 为 `26.0.0`；API 23 设备不纳入首版兼容范围。
 - 构建与设备验证：尚未在开发者 Windows／CLI／CLT／鸿蒙真机环境中执行；完整 Studio 按具体必要性评估。
-- 下一步：Kiro 按 `PROMPT.md` 执行 M0，保留本地改动，合并并验证官方知识 MCP，再按需要准备 CLI／独立工具链。
+- 下一步：Kiro 按更新后的 M0，保留本地改动，合并并验证官方知识 MCP，使用包含 `26.0.0` Release SDK 的独立 CLT 完成跨版本 API 审查、依赖安装与基线构建。
 
 ## 阶段看板
 
@@ -15,7 +15,7 @@
 
 | 阶段 | 状态 | 完成证据或阻塞 |
 | --- | --- | --- |
-| M0 官方资料与轻量基线 | 未开始 | 远程知识服务已在文档准备环境验证；本机 Kiro 连接、CLI／CLT、SDK 与构建待检查 |
+| M0 官方资料与轻量基线 | 进行中 | 仓库 SDK 和 modelVersion 配置已迁移；本机 MCP、26.0.0 Release CLT、API 适配、依赖及构建均待验证 |
 | M1 独立应用 | 未开始 | 上游包名、登录门槛和入口仍待处理 |
 | M2 SIWC 授权验证 | 未开始 | 需凭据保护、官方协议核对和手机回调验证 |
 | M3 对话闭环 | 未开始 | 需专用 provider、动态模型和多轮流式适配 |
@@ -31,10 +31,10 @@
 | Kiro 版本／运行方式 | 待检测 |
 | 官方知识 MCP 连接及全文自检 | 开发者本机待检测 |
 | DevEco CLI 版本 | 按需检测／安装，记录实际稳定版 |
-| 独立 Command Line Tools 版本和路径 | 构建时按需准备，核对 SDK 配套 |
+| 独立 Command Line Tools 版本和路径 | 目标 Windows 26.0.0.865，实际安装待检测 |
 | JDK/JBR 版本和路径 | 构建／签名时按工具链核对 |
 | DevEco Studio 是否必要 | 当前不作为前置；确有专属阻塞再记录理由 |
-| HarmonyOS SDK 与 API | 待检测 |
+| HarmonyOS SDK 与 API | 目标 26.0.0 Release，实际安装待检测 |
 | Hvigor / ohpm / Node 版本 | 待检测 |
 | 调试设备和系统版本 | 待检测；勿提交设备序列号 |
 | 当前分支与工作区状态 | 待检测 |
@@ -44,7 +44,9 @@
 
 - [ ] 所有新增鸿蒙平台决策在 `API_EVIDENCE.md` 有适用版本的官方依据；没有把搜索摘要当全文。
 - [ ] 开发环境沿轻量路线配置；若使用完整 Studio，已说明具体必要性及轻量替代不足的证据。
-- [ ] 干净克隆后按文档可配置并构建，提供命令和实际产物位置。
+- [ ] 本地 profile 三个 SDK 字段和两个 modelVersion 均为 26.0.0；实际 CLT/SDK 与 Release 配套一致。
+- [ ] 已查跨版本 API 行为变化和废弃接口、版本判断、三方 HAR 与测试插件；有真实回归结果。
+- [ ] 干净克隆后按文档可配置并构建，提供命令和实际产物位置，核查产物 SDK 元数据。
 - [ ] 显示 Askvale 身份，不强制使用上游华为登录，不连接上游邀测／支持入口。
 - [ ] 原有至少一种 API Key provider 的基础对话正常。
 - [ ] 真机完成系统浏览器 SIWC、身份与权限校验，返回应用后状态正确。
@@ -73,7 +75,14 @@
 - 完成：强化 `PROMPT.md`、steering 和 `CLAUDE.md`，将“自认为熟悉也要先读官方正文”设为项目规则；新增工具指南、API 依据表与 Kiro MCP 配置模板。
 - 工具核实：官方远程知识 MCP 的枚举、搜索、取全文已在文档准备环境成功；CLI 稳定包的独立 CLT 支持与本地 LSP 依赖分别核对，详见 `API_EVIDENCE.md`。
 - 未执行：未在开发者电脑安装工具、修改实际 Kiro 配置、构建应用或运行真机。
-- 下一步：开发者本机执行更新后的 M0。现有 `6.1.0(23)` 工程与所选 CLT 的实际兼容性仍需验证，不因 CLI 要求而直接升级 SDK。
+- 当时下一步：在原 `6.1.0(23)` 工程核对工具链。该决定已被以下明确的 SDK 迁移要求替代。
+
+## 2026-12-14 · HarmonyOS 7 SDK 基线迁移
+
+- 决策：HarmonyOS SDK `26.0.0` Release（HarmonyOS 7），compileSdkVersion、targetSdkVersion、compatibleSdkVersion 及两处工程 modelVersion 均为 `26.0.0`。保持 runtimeOS 为 HarmonyOS；首版不兼容鸿蒙 6，不擅自降级或切换 26.0.1／Beta。
+- 完成：更新 `build-profile.json5.example`、`hvigor/hvigor-config.json5`、`oh-package.json5` 及开发规则；M0 改为 26.0.0 Release 的迁移验证。官方依据见 `API_EVIDENCE.md`。
+- 未验证：本机配置、跨版本 API 变更、三方原生库、测试插件、真实构建与真机。已有本地 `build-profile.json5` 时，仅原位修改 `app.products` 的三个 SDK 字段为 `26.0.0`，保留签名及其他配置，不覆盖本机文件；缺失时才从 example 复制。 未执行安装或编译。
+- 下一步：安装／确认匹配的独立 CLT，按官方正文和 SDK 审查 API，先用原依赖完成 debug 构建，处理真实错误，验证产物版本与关键功能。M0 完成前不宣称应用已迁移成功。
 
 ## 已知基线问题
 

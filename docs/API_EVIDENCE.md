@@ -8,7 +8,7 @@
 
 ## API 实施记录
 
-当前提交只完善开发约束和工具接入，尚未进行新的应用 API 适配。实施时删除示例行或新增实际记录。
+当前已更新开发约束、工具接入及 SDK 构建配置，尚未进行业务 API 适配。旧 API 23 证据须按 26.0.0 复核；实施时删除示例行或新增实际记录。
 
 | 日期／任务 | API／行为与源码位置 | 官方文档标题、URL 或可复取 ID | 适用 SDK／since 版本 | 权限／SystemCapability／生命周期限制 | 采用的实现与验证结果 |
 | --- | --- | --- | --- | --- | --- |
@@ -31,4 +31,12 @@
 - 实现依据：[项目 README](https://gitcode.com/openharmony-sig/deveco-cli/blob/develop/README.md) 与 [npm 固定版本元数据](https://registry.npmjs.org/@deveco/deveco-cli/1.3.1-stable) 对应的官方发布包。本次只读取包信息、README 和相关实现，未执行安装。
 - 该稳定版支持独立 Command Line Tools 路径 `DEVECO_CLI_CLT_PATH`；CLI 不包含完整 SDK 工具链。其本地 LSP／MCP 路径仍检查 Studio 依赖。
 - 版本标签可能变化。执行时重新确认版本、对应 README、CLT／JDK 要求；不把 develop 分支新增能力当成已安装稳定版能力。
-- Askvale 的 `6.1.0(23)` 工程与所选 CLT 的实际兼容性、Windows 构建和真机运行仍待本地验证。
+- 此为原 API 23 基线时的核查记录；本次之后以以下 `26.0.0` Release 迁移决策为准，Windows 构建与真机仍待验证。
+
+### 2026-12-14 · HarmonyOS 7 构建基线迁移
+
+- 来源：[26.0.0 版本概览](https://developer.huawei.com/consumer/cn/doc/harmonyos-releases/overview-2600/)、[所有开发套件版本](https://developer.huawei.com/consumer/cn/doc/harmonyos-releases/overview-allversion/)、[版本号格式调整](https://developer.huawei.com/consumer/cn/doc/harmonyos-releases/version-number-26/)、[工程级 build-profile 配置](https://developer.huawei.com/consumer/cn/doc/harmonyos-guides/ide-hvigor-build-profile-app/)、[hvigor-config 字段](https://developer.huawei.com/consumer/cn/doc/harmonyOS-guides/ide-hmos-hvigor-set-options/)、[Windows/macOS Release 配套表](https://developer.huawei.com/consumer/cn/doc/harmonyos-releases/deveco-studio-new-features-2600/)、[升级适配指导](https://developer.huawei.com/consumer/cn/doc/harmonyos-releases/upgrade-adaptation/)。
+- 核对结论：HarmonyOS 7 对应 26.0.0；该 SDK 于 2026-08-29 Release（底座 Ohos_sdk_public 26.0.0.105），版本采用语义化字符串，不是整数 26 或 7.0.0(26)。用户明确要求直接开发鸿蒙 7，项目选择如下：HarmonyOS SDK `26.0.0` Release（HarmonyOS 7），compileSdkVersion、targetSdkVersion、compatibleSdkVersion 及两处工程 modelVersion 均为 `26.0.0`。保持 runtimeOS 为 HarmonyOS；首版不兼容鸿蒙 6，不擅自降级或切换 26.0.1／Beta。
+- Windows 推荐独立 CLT `26.0.0.865`，内含 26.0.0 Release SDK，配套 Hvigor 6.26.9、ohpm 26.0.0.630、Node 24.14.1；实际安装与 Java 环境按官方配套核对。 26.0.1 另有发行，不是本项目本次指定的 SDK。
+- 证据范围：本轮通过官方检索索引核对配置字段、版本表及升级指导相关段落；直接打开部分文档页面只得到 JavaScript 提示，未宣称已读取整套变更文档。M0 须通过官方知识 MCP 获取相关完整正文和本机 SDK 核验各业务 API，再实施适配。
+- 验证：仓库工程配置已更新；未运行本地 Hvigor、ohpm、真机或签名流程。旧原生 HAR、版本判断、测试插件和跨版本行为需实际检查；不把静态配置更新写成完整迁移成功。

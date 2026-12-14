@@ -27,6 +27,7 @@
 | 仓库 | `https://github.com/cnChenKai/Askvale` |
 | 定位 | 原生、开源、本地优先的多模型 AI 客户端 |
 | 技术 | ArkTS / ArkUI；遵循现有工程模式 |
+| SDK 与最低系统 | HarmonyOS SDK `26.0.0` Release（HarmonyOS 7），compileSdkVersion、targetSdkVersion、compatibleSdkVersion 及两处工程 modelVersion 均为 `26.0.0`。保持 runtimeOS 为 HarmonyOS；首版不兼容鸿蒙 6，不擅自降级或切换 26.0.1／Beta。 |
 | 开发环境 | 官方文档先行；Kiro + 远程知识 MCP；构建按需使用 DevEco CLI／独立 CLT，完整 Studio 按具体必要性评估 |
 | 身份 | 独立于 Cube Chat、OpenAI、华为的应用 |
 | 包名建议 | `io.github.cnchenkai.askvale`；若开发者已创建应用身份或签名，以其真实配置为准 |
@@ -46,7 +47,7 @@
 - 不假设 Node 的 `http`、`crypto`、`Buffer`、文件系统或浏览器 DOM API 可在 ArkTS 应用中运行。文档示例先做平台适配；新增依赖须检查鸿蒙支持、许可和包大小。
 - 默认接入官方 `harmonyos_developer_knowledge`，先 `searchDocuments`，再用返回 `parent` 调用 `getDocumentsById` 获取正文；参数以实时 schema 为准。搜索摘要、模型记忆、社区例子和其他 AI 的回答不能单独作为 API 证据。
 - 实现前把符号、官方来源、since／适用版本、权限和关键限制写入 `docs/API_EVIDENCE.md`，同版本有效证据可复用。工具不可用时读官网正文、CLI 文档或 SDK；缺少依据就标注待核实，隔离相关实现，继续其他工作，不猜 API。
-- 查询返回的“最新文档”仍须匹配本项目 SDK，搜索词里的 API 23 不是服务端版本过滤。相关编译失败或文档冲突时先核对定义和版本，不连续试猜。
+- 查询返回的“最新文档”仍须匹配本项目 SDK，搜索词里的 `26.0.0` 不是服务端版本过滤；历史 API 23 依据须重新核对。相关编译失败或文档冲突时先核对定义和版本，不连续试猜。
 - 当前阶段尽量不安装完整 DevEco Studio。先使用远程知识 MCP 和轻量 CLI／独立工具链；某个可选 LSP 功能不可用，或旧包装未找到 Studio，不应阻塞全部开发。
 - 无法编译、没有设备或账号时如实记录，并继续其他互不依赖的工作。缺少工具不等于通过验收，mock 不等于真实授权成功。
 - 只有签名、账户交互、设备调试和必须由开发者决定的外部权限才请求人工参与。一次列清必要步骤，其他实现选择自行合理决定。
@@ -60,7 +61,7 @@
 
 | 范围 | 路径 | 已观察到的基线问题或复用价值 |
 | --- | --- | --- |
-| SDK | `build-profile.json5.example`、`hvigor/hvigor-config.json5` | 当前 SDK 为 `6.1.0(23)`，先验证可构建 |
+| SDK | `build-profile.json5.example`、`hvigor/hvigor-config.json5`、`oh-package.json5` | 上游为 `6.1.0(23)`；Askvale 已将模板和开发态配置设为 `26.0.0`，迁移构建与 API 适配待验证 |
 | 应用身份 | `AppScope/app.json5`、两级资源目录 | 仍是上游包名、vendor、名称和图标 |
 | 模块 | `entry/src/main/module.json5` | 仅 `phone`、`tablet`，含上游华为 client ID |
 | 启动与登录 | `ets/entryability/EntryAbility.ets`、`ets/pages/LoginPage.ets`、`ets/services/AccountService.ets` | 当前以华为账号状态决定能否进入主页，不是 ChatGPT 登录 |
@@ -89,8 +90,8 @@
 1. 先检查 Git 工作区、Windows 与 Kiro，读取项目实际 SDK、构建配置和依赖。把资料查询与源码工作启动起来，不以安装完整 IDE 为开始条件。
 2. 将 `.kiro/settings/mcp.json.example` 的官方知识服务条目合并到本机 `.kiro/settings/mcp.json`，保留已有配置；确认 Kiro 实际发现工具。完成一次“搜索 → 返回 parent → 取正文”的只读自检，并核对 since 版本。配置未生效时记录具体操作，不伪称已经连接。
 3. 读取 `docs/HARMONYOS_TOOLING.md`。需要 CLI 时检测 Node/npm，使用官方 `@deveco/deveco-cli@stable`，记录实际版本和帮助；按需安装，不执行覆盖用户配置的广泛 init。Kiro 可以直接通过终端调用 CLI，不能猜自动安装目标名。
-4. 需要真实构建时准备独立 Command Line Tools、对应 SDK 和 Java 环境。当前 CLI 稳定版的 CLT 路径要求 26.0.0+；Askvale 的 SDK 基线为 `6.1.0(23)`，先核实配套，不据此直接升级 SDK。若需原版本 CLT，可直接用其 ohpm／Hvigor 而不经不兼容的新 CLI。
-5. 检查本地 `build-profile.json5`，缺失时从 example 复制，保留已有配置；同步根目录及模块的现有依赖。调试签名优先使用当前 CLI／官方命令行流程及开发者自己的材料。缺少签名与编译能力不足分别记录。
+4. 使用包含 HarmonyOS SDK `26.0.0` Release 的独立 Command Line Tools。Windows 推荐独立 CLT `26.0.0.865`，内含 26.0.0 Release SDK，配套 Hvigor 6.26.9、ohpm 26.0.0.630、Node 24.14.1；实际安装与 Java 环境按官方配套核对。 不得自动回退 API 23 或采用其他 API 版本；CLI 调度不兼容时优先直接调用匹配 CLT 的原生入口。
+5. 已有本地 `build-profile.json5` 时，仅原位修改 `app.products` 的三个 SDK 字段为 `26.0.0`，保留签名及其他配置，不覆盖本机文件；缺失时才从 example 复制。 两处工程 `modelVersion` 同样为 `26.0.0`，`runtimeOS` 保持 `HarmonyOS`。同步根目录及模块现有依赖。调试签名优先使用当前 CLI／官方命令行流程及开发者自己的材料。缺少签名与编译能力不足分别记录。
 6. 检查旧 `hvigorw.cmd`／`.ps1`：当前包装查找 Studio，不代表项目必须使用 Studio。优先直接调用已安装 CLI／CLT 的真实入口；需要改包装时增加显式 CLT 路径并保留原模式，避免同名脚本递归和硬编码个人路径。
 7. 核对 product/module 和工具版本后尝试构建。例如当前 default／entry 配置可采用：
 
@@ -102,11 +103,12 @@ devecocli build --product default --modules entry --build-mode debug
 8. 使用 CLT 原生命令时按其官方文档与本机任务列表执行，不把仓库的 Studio 包装误认为独立 CLT 入口。记录真实工具链路径、版本、命令、返回码和脱敏错误，区分上游问题、环境缺失与本次回归。
 9. 本次核对的稳定版 `1.3.1-stable` 的 `devecocli serve mcp`／LSP 仍依赖 Studio；这是可选本地语言服务，不是远程文档 MCP 的依赖。此时先用文档、SDK 与构建反馈推进，不为了启用它就安装完整 IDE；版本变化后重新核对。
 10. 仅在当前任务确需已核实的 Studio 专属功能、且轻量替代不足时，说明官方依据／实际错误、尝试过的替代、需要的版本和组件，再评估安装。缺设备、签名或浏览器人工授权不自动构成 IDE 必须性。
-11. 检查 `.gitignore`，不提交签名、token、本机配置和生成物。纯源码阶段可以继续，但所有未执行的编译和真机项明确标记待验证；后续必须补齐首版验收。
+11. 按官方升级指导审查跨版本（6.1.0→6.1.1→26.0.0）API 变更、废弃接口、版本判断（如 sdkApiVersion）、ArkUI、ArkWeb、权限、网络、生命周期、后台和安全存储；核对 `@cangjie-tpc/markdown_hybrid` 及原生库、`@lyb/media-preview`、Hypium/Hamock 和 `entry/hvigorfile.ts` 的旧测试产物兼容逻辑。先保留原依赖及 lockfile，确有不兼容才按证据最小调整，用 ohpm 重新生成锁文件，不猜虚拟机版本、不关闭检查或降级 SDK 掩盖错误。 详见 [华为升级适配指导](https://developer.huawei.com/consumer/cn/doc/harmonyos-releases/upgrade-adaptation/)。
+12. 检查 `.gitignore`，不提交签名、token、本机配置和生成物。纯源码阶段可以继续，但所有未执行的编译和真机项明确标记待验证；后续必须补齐首版验收。
 
 ### 完成标准
 
-官方资料查询链路与本地环境记录可复现，已有平台决策附证据；基线构建得到真实结果，或明确缺少的轻量工具／签名条件并安排可独立推进的任务。不能将环境缺失写为“编译通过”，也不能把完整 Studio 变成默认前提。
+官方资料查询链路与本地环境记录可复现，已有平台决策附证据；用 26.0.0 Release SDK 完成真实 debug 构建，检查生成包 SDK 元数据及关键路径回归；若受阻，记录具体错误或缺少的工具／签名条件，继续独立任务，但 M0 保持未完成。不能将环境缺失写为“编译通过”，也不能把完整 Studio 变成默认前提。
 
 ## 五、M1：建立独立的 Askvale 应用
 

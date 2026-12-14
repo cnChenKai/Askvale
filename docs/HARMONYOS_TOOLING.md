@@ -2,6 +2,24 @@
 
 核对日期：**2026-12-14**。当前项目采用“官方资料先行、命令行优先、按需安装”的开发方式。完整 DevEco Studio 不是开始修改 Askvale 的前置条件。
 
+## 0. 固定 HarmonyOS 7 Release 构建基线
+
+HarmonyOS SDK `26.0.0` Release（HarmonyOS 7），compileSdkVersion、targetSdkVersion、compatibleSdkVersion 及两处工程 modelVersion 均为 `26.0.0`。保持 runtimeOS 为 HarmonyOS；首版不兼容鸿蒙 6，不擅自降级或切换 26.0.1／Beta。
+
+| 项目 | 固定配置／推荐工具 |
+| --- | --- |
+| compileSdkVersion | 26.0.0 |
+| targetSdkVersion | 26.0.0 |
+| compatibleSdkVersion | 26.0.0 |
+| hvigor/hvigor-config.json5 与根 oh-package.json5 的 modelVersion | 26.0.0 |
+| runtimeOS | HarmonyOS |
+| Windows 独立 Command Line Tools | 26.0.0.865（推荐） |
+| 配套 Hvigor / ohpm / Node | 6.26.9 / 26.0.0.630 / 24.14.1 |
+
+依据：[华为版本概览](https://developer.huawei.com/consumer/cn/doc/harmonyos-releases/overview-2600/)、[配套表](https://developer.huawei.com/consumer/cn/doc/harmonyos-releases/deveco-studio-new-features-2600/)、[build-profile 字段说明](https://developer.huawei.com/consumer/cn/doc/harmonyos-guides/ide-hvigor-build-profile-app/)、[升级适配指导](https://developer.huawei.com/consumer/cn/doc/harmonyos-releases/upgrade-adaptation/)。已有本地 `build-profile.json5` 时，仅原位修改 `app.products` 的三个 SDK 字段为 `26.0.0`，保留签名及其他配置，不覆盖本机文件；缺失时才从 example 复制。
+
+迁移后的配置尚未通过真实构建。M0：按官方升级指导审查跨版本（6.1.0→6.1.1→26.0.0）API 变更、废弃接口、版本判断（如 sdkApiVersion）、ArkUI、ArkWeb、权限、网络、生命周期、后台和安全存储；核对 `@cangjie-tpc/markdown_hybrid` 及原生库、`@lyb/media-preview`、Hypium/Hamock 和 `entry/hvigorfile.ts` 的旧测试产物兼容逻辑。先保留原依赖及 lockfile，确有不兼容才按证据最小调整，用 ohpm 重新生成锁文件，不猜虚拟机版本、不关闭检查或降级 SDK 掩盖错误。 使用配套工具实际构建并检查 HAP SDK 元数据与关键功能。
+
 ## 1. 强制规则：先获取依据，再实现平台行为
 
 对 ArkTS／ArkUI API、组件属性、生命周期、权限、SystemCapability、系统版本差异、网络、后台、安全存储、签名和构建配置，执行以下流程：
@@ -12,7 +30,7 @@
 4. 在 [API_EVIDENCE.md](./API_EVIDENCE.md) 按功能记录简短结论与来源，再实施代码，最后用真实构建或设备检查验证。
 5. 找不到依据时标记“待核实”，隔离依赖该结论的代码，继续其他可执行工作。不得用一连串猜测修改替代资料查询。
 
-已存在且版本适用的证据可以复用，不要求每轮重复查询。纯文案、Markdown 和不涉及平台行为的普通重构无需额外平台检索。相关 SDK 升级、诊断错误或来源冲突出现后，必须重新核对。搜索词含“API 23”只影响相关性，不代表结果经过硬性版本过滤；必须阅读 since／版本说明。
+已存在且版本适用的证据可以复用，不要求每轮重复查询。纯文案、Markdown 和不涉及平台行为的普通重构无需额外平台检索。相关 SDK 升级、诊断错误或来源冲突出现后，必须重新核对。搜索词含“26.0.0”只影响相关性，不代表结果经过硬性版本过滤；必须阅读 since／版本说明。
 
 **证据优先级：** 当前版本华为官方 API／指南正文与本机 SDK 声明 → 官方示例和发行说明 → 可追溯的第一方工具实现。社区文章、Context7 的其他资料库、AI 问答只能帮助找到线索，不能替代前两项。OpenHarmony 文档仅在确认所述能力适用于目标 HarmonyOS SDK 后使用。
 
@@ -53,7 +71,7 @@ Kiro 使用 `url` 定义远程服务。不要照搬其他客户端的 `type`、`
 ### 连接后必须做一次只读自检
 
 - 查看当前工具列表和实际 schema；工具名可能由 Kiro 加前缀，以实际发现结果为准。
-- 搜索一个具体问题，如“API 23 TCPSocketServer 回环监听、关闭及权限”，不要只搜索“鸿蒙开发”。
+- 搜索一个具体问题，如“26.0.0 TCPSocketServer 回环监听、关闭及权限”，不要只搜索“鸿蒙开发”。
 - 用返回的 `parent` 调用全文工具，确认得到正文，记录文档标题、URL／ID 与版本依据。
 - 本次服务的参数存在大小写敏感的嵌套对象。由客户端根据 schema 调用，不自行猜测扁平 `query`／`names` 参数。
 
@@ -70,7 +88,7 @@ Kiro 使用 `url` 定义远程服务。不要照搬其他客户端的 `type`、`
 | DevEco CLI 本地 `serve mcp`／LSP | 当前阶段可不启用，后续按实际需要评估 | 本次核对的稳定版仍依赖 Studio |
 | DevEco Studio | 只在确需其图形化或专属能力时评估 | 按具体阻塞决定 |
 
-CLI 是工具调度入口，独立 SDK 工具链仍需另行准备。当前稳定版的 CLT 路径要求与旧 SDK 工程的兼容性是两件事，不能据此自动升级工程。
+CLI 是工具调度入口，独立 SDK 工具链仍需另行准备。CLI 的 CLT 最低版本要求不等于项目 SDK；本项目已固定 `26.0.0` Release，按上方配套表选择工具链。
 
 来源：[DevEco CLI 项目](https://gitcode.com/openharmony-sig/deveco-cli/blob/develop/README.md)、[官方命令手册](https://developer.huawei.com/consumer/cn/doc/doccenter-deveco-studio/ide-deveco-cli-options/)、[获取 Command Line Tools](https://developer.huawei.com/consumer/en/doc/harmonyos-guides/ide-commandline-get/)。develop 文档可能领先稳定发行，优先核对已安装版本的帮助和随包资料。
 
@@ -116,9 +134,9 @@ $env:DEVECO_CLI_CLT_PATH = "D:\HarmonyOS\command-line-tools"
 
 上面只是路径示例，应替换为包含 `version.txt` 的实际 CLT 根目录。构建／签名还需要可用的 JDK/JBR；[官方流水线文档](https://developer.huawei.com/consumer/en/doc/harmonyos-guides/ide-command-line-building-app/) 对 CLT 26.0.0 及以上推荐 JDK 21。先检查现有 `JAVA_HOME`／PATH，合理配置，不覆盖其他工程的环境。
 
-**Askvale 基线仍是 `6.1.0(23)`。** 先确认所选 CLT 能构建当前工程及依赖。若版本不匹配，优先寻找匹配的独立 CLT，并直接调用其 `ohpm`／`hvigorw`；旧 CLT 不被新 CLI 接受，不代表必须安装 Studio。确需修改 SDK 或构建插件时，先查官方兼容资料并记录依据。
+**Askvale 基线现为 `26.0.0` Release。** Windows 推荐独立 CLT `26.0.0.865`，内含 26.0.0 Release SDK，配套 Hvigor 6.26.9、ohpm 26.0.0.630、Node 24.14.1；实际安装与 Java 环境按官方配套核对。 若 CLI 不能调度所选 CLT，优先直接调用匹配工具链的 `ohpm`／`hvigorw`。不回退 API 23，不自动替换为 26.0.1 或 Beta；真正不兼容的依赖和 API 按官方依据处理。
 
-在环境、依赖、本地 build-profile 和签名配置有效后，先读取命令帮助，再构建实际 entry 模块：
+在环境、依赖、本地 build-profile 的三个 SDK 值已更新且签名配置有效后，先读取命令帮助，再构建实际 entry 模块：
 
 ```powershell
 devecocli build --help

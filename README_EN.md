@@ -6,7 +6,7 @@ A native, open-source, local-first AI client for HarmonyOS, built with ArkTS and
 
 [简体中文](./README.md) · [Development prompt](./PROMPT.md) · [Progress](./docs/DEVELOPMENT_STATUS.md) · [MIT License](./LICENSE)
 
-> **Status: project initialization.** This revision establishes the project documentation and implementation tasks. The application code is still the upstream baseline. Askvale branding, SIWC authentication and HarmonyOS 7 device validation have not been implemented or verified. Upstream screenshots, icons, versions and release notes are not Askvale releases.
+> **Status: project initialization.** Project documentation, implementation tasks and HarmonyOS SDK 26.0.0 Release build configuration have been updated. The application business code is still the upstream baseline. Askvale branding, SIWC authentication and HarmonyOS 7 device validation have not been implemented or verified. Upstream screenshots, icons, versions and release notes are not Askvale releases.
 
 ## Direction
 
@@ -21,7 +21,7 @@ Askvale is independently maintained and is not an official product of OpenAI, Hu
 
 The upstream code includes provider management, Responses and streaming support, Markdown, attachments, tools, remote MCP, local conversations, import/export and WebDAV. These features require regression testing in Askvale. SIWC credentials need a separate protected storage path before account integration.
 
-The module currently declares only `phone` and `tablet`. Computer support is a development goal. The build-profile example targets and requires `6.1.0(23)`; validate the installed SDK before changing either SDK value. The HarmonyOS marketing version does not determine an API number by itself.
+The module currently declares only `phone` and `tablet`. Computer support is a development goal. The project now targets HarmonyOS 7 exclusively for its first release. Its compile, target and minimum compatible SDK and both project modelVersion settings are `26.0.0` (HarmonyOS SDK 26.0.0 Release). The migrated configuration is committed; build and device validation are pending. Earlier HarmonyOS versions are out of scope.
 
 ## Sign in with ChatGPT
 
@@ -53,7 +53,7 @@ devecocli --version
 devecocli help
 ```
 
-The CLI does not contain the entire SDK toolchain. Configure a compatible standalone Command Line Tools package and Java environment as described in the tooling guide. Keep the existing `6.1.0(23)` project baseline until compatibility has been checked; a newer CLI's minimum CLT version is not an instruction to upgrade the project's SDK.
+The CLI does not contain the entire SDK toolchain. Configure standalone Command Line Tools containing HarmonyOS SDK `26.0.0` Release (Windows: recommended `26.0.0.865`) and the Java environment described in the tooling guide. Do not silently downgrade to API 23 or switch to another API release. M0 must check the existing dependencies and API changes and validate an actual build.
 
 After dependencies, local `build-profile.json5` and development signing are valid:
 
@@ -61,7 +61,7 @@ After dependencies, local `build-profile.json5` and development signing are vali
 devecocli build --product default --modules entry --build-mode debug
 ```
 
-Copy `build-profile.json5.example` only if a local profile does not already exist. Replace signing placeholders with your own configuration, which remains ignored by Git.
+Copy `build-profile.json5.example` only if a local profile does not already exist. For an existing profile, update only compileSdkVersion, targetSdkVersion and compatibleSdkVersion to `26.0.0` in the relevant products; preserve signing and all unrelated settings. Replace signing placeholders with your own configuration, which remains ignored by Git.
 
 The inherited Windows wrappers still search for Studio. Prefer the CLI/CLT entry points, or adapt those wrappers minimally; a wrapper error does not establish an IDE requirement. The stable CLI's local MCP/LSP has additional Studio requirements and is separate from the remote documentation service. Do not assume `init --agent kiro` is supported.
 
@@ -73,7 +73,7 @@ Sources: [Huawei knowledge MCP](https://developer.huawei.com/consumer/cn/doc/sta
 
 | Milestone | Outcome |
 | --- | --- |
-| M0 | Verify official documentation access and a lightweight toolchain baseline |
+| M0 | Verify official documentation access, migrate to the 26.0.0 Release toolchain and validate the baseline build |
 | M1 | Establish Askvale identity and remove upstream account gating |
 | M2 | Validate official authorization with protected credential storage |
 | M3 | Deliver dynamic models and multi-turn streaming chat |

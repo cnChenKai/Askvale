@@ -14,7 +14,7 @@
 <a href="./LICENSE">MIT License</a>
 </p>
 
-> **开发状态：项目初始化。** Askvale 基于 [Cube Chat](https://github.com/LongLiveY96/chatcube) 的开源快照独立开发。本次初始化整理了项目说明与开发任务，应用代码仍是上游基线；Askvale 品牌改造、ChatGPT 登录和 HarmonyOS 7 真机验证尚未完成。仓库中的上游截图、图标、版本号和历史更新记录不代表 Askvale 已发布版本。
+> **开发状态：项目初始化。** Askvale 基于 [Cube Chat](https://github.com/LongLiveY96/chatcube) 的开源快照独立开发。项目说明、开发任务及 26.0.0 Release 构建配置已更新，应用业务代码仍是上游基线；Askvale 品牌改造、ChatGPT 登录和 HarmonyOS 7 真机验证尚未完成。仓库中的上游截图、图标、版本号和历史更新记录不代表 Askvale 已发布版本。
 
 ## Askvale 要做什么
 
@@ -65,7 +65,7 @@ git clone https://github.com/cnChenKai/Askvale.git
 cd Askvale
 ```
 
-先准备 Git 和 Kiro。当前工程 SDK 基线为 `6.1.0(23)`；后续核对工具链配套，不能根据“HarmonyOS 7”名称猜 API 数字或直接升级 SDK。
+先准备 Git 和 Kiro。项目已将构建基线设为 **HarmonyOS SDK `26.0.0` Release（HarmonyOS 7），compileSdkVersion、targetSdkVersion、compatibleSdkVersion 及两处工程 modelVersion 均为 `26.0.0`。保持 runtimeOS 为 HarmonyOS；首版不兼容鸿蒙 6，不擅自降级或切换 26.0.1／Beta。** Windows 推荐独立 CLT `26.0.0.865`，内含 26.0.0 Release SDK，配套 Hvigor 6.26.9、ohpm 26.0.0.630、Node 24.14.1；实际安装与 Java 环境按官方配套核对。 配置已更新，迁移构建与真机验证待 M0 完成。
 
 ### 2. 接入官方知识 MCP
 
@@ -103,13 +103,13 @@ devecocli --version
 devecocli help
 ```
 
-CLI 调用的 SDK／构建工具需要另行准备，优先使用独立 Command Line Tools。按 [工具指南](./docs/HARMONYOS_TOOLING.md) 检查 CLT、工程 SDK、JDK、依赖和调试签名；配置有效后可执行：
+CLI 调用的 SDK／构建工具需要另行准备，优先使用包含 `26.0.0` Release SDK 的独立 Command Line Tools。按 [工具指南](./docs/HARMONYOS_TOOLING.md) 检查 CLT、工程 SDK、JDK、依赖和调试签名；配置有效后可执行：
 
 ```powershell
 devecocli build --product default --modules entry --build-mode debug
 ```
 
-本机 `build-profile.json5` 缺失时从 example 复制并配置；示例签名占位值不能直接使用，真实配置保持本地。当前稳定版的 CLT 路径要求与本项目旧 SDK 的实际兼容性仍需首次构建验证。
+已有本地 `build-profile.json5` 时，仅原位修改 `app.products` 的三个 SDK 字段为 `26.0.0`，保留签名及其他配置，不覆盖本机文件；缺失时才从 example 复制。 示例签名占位值不能直接使用，真实配置保持本地。现有依赖、新 SDK 行为与构建结果仍需 M0 验证。
 
 仓库继承的 `hvigorw.cmd`／`.ps1` 仍查找 Studio，其失败不等于项目必须安装完整 IDE。Kiro 会优先使用 CLI／CLT 入口，必要时最小化适配包装。本地语法分析 MCP 与远程知识 MCP 的依赖不同，详见工具指南。
 
@@ -119,13 +119,13 @@ devecocli build --product default --modules entry --build-mode debug
 
 项目要求新增或修改鸿蒙平台实现前，取得官方正文依据，核对 since 版本、权限、系统能力和本机 SDK，并写入 [API_EVIDENCE.md](./docs/API_EVIDENCE.md)。有效记录可以复用；没有证据时明确标注待核实，继续其他可执行工作。
 
-搜索摘要、模型记忆和 AI 问答不能代替正文。搜索词包含 API 23 也不保证返回 API 兼容 API 23。规则同时写入 `PROMPT.md`、Kiro steering 和 `CLAUDE.md`，并通过开发记录与验收清单检查。
+搜索摘要、模型记忆和 AI 问答不能代替正文。搜索词包含 `26.0.0` 也不保证返回内容适用于该版本。规则同时写入 `PROMPT.md`、Kiro steering 和 `CLAUDE.md`，并通过开发记录与验收清单检查。
 
 ## 开发路线
 
 | 阶段 | 交付结果 |
 | --- | --- |
-| M0 · 资料与轻量基线 | 验证官方知识查询，核对 CLI／CLT、SDK、依赖与构建结果 |
+| M0 · 资料与轻量基线 | 验证官方知识查询，完成 26.0.0 Release 工具链、API 迁移与基线构建检查 |
 | M1 · 独立应用 | 修改品牌与应用身份，解除上游华为登录门槛，整理外部入口 |
 | M2 · 授权验证 | 安全凭据基础、系统浏览器登录、本地回调和身份校验 |
 | M3 · 对话闭环 | 动态模型、专用 SIWC 请求适配、多轮流式对话 |
